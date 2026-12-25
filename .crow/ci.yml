@@ -1,0 +1,20 @@
+when:
+  - event: pull_request
+  - event: push
+    branch: main
+
+cache:
+  - key: npm-{{ arch }}-{{ checksum "package-lock.json" }}
+    restore_keys: ["npm-{{ arch }}-"]
+    paths: [.cache/npm]
+
+steps:
+  - name: check
+    image: node:22-bookworm
+    environment:
+      npm_config_cache: ${CI_WORKSPACE}/.cache/npm
+    commands:
+      - "npm ci"
+      - "npm run typecheck"
+      - "npm run build"
+      - "node --check dist/cloudflare-dither.user.js"
